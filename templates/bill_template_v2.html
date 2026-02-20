@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 1cm; }
+        body { font-family: Arial, sans-serif; font-size: 10pt; margin: 0; padding: 0; }
+        .header { text-align: center; color: #1f4788; font-size: 18pt; font-weight: bold; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; table-layout: fixed; }
+        .col-header { background-color: #D9E1F2; font-weight: bold; }
+        .col-header td { padding: 6px; border: 1px solid #333; }
+        .item-row td { padding: 6px; border: 1px solid #333; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .spec-wrap { word-wrap: break-word; white-space: normal; overflow-wrap: break-word; }
+        .title-block td { padding: 6px; border: 1px solid #333; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">Bill of Quantities (V2)</div>
+
+    <!-- Title block -->
+    <table>
+        <tr class="title-block">
+            <td colspan="9" style="text-align: center;">Bill No. {{ bill_no }}</td>
+        </tr>
+        <tr class="title-block">
+            <td colspan="9" style="text-align: center;">Construction of Vaigai River North Bank Road Km 0/0 - 8/0 from Kamarajar Bridge to Varanasi Kanniyakumari Road (NH 44) Near Samayanallur</td>
+        </tr>
+    </table>
+
+    <!-- Column headers -->
+    <table>
+        <tr class="col-header">
+            <td class="text-center" style="width: 6%;">Sl.No</td>
+            <td class="text-center" style="width: 8%;">Agt. No.</td>
+            <td class="text-right" style="width: 10%;">Total Qty</td>
+            <td class="text-right" style="width: 10%;">Since last Qty</td>
+            <td class="text-left" style="width: 28%;">Item of work</td>
+            <td class="text-right" style="width: 10%;">Rate</td>
+            <td class="text-center" style="width: 6%;">Unit</td>
+            <td class="text-right" style="width: 11%;">Total Amount</td>
+            <td class="text-right" style="width: 11%;">Since last Amount</td>
+        </tr>
+    </table>
+
+    <!-- Data rows -->
+    <table>
+        {% for row in rows %}
+        <tr class="item-row">
+            <td class="text-center" style="width: 6%;">{{ row.get('Sl.No', '') }}</td>
+            <td class="text-center" style="width: 8%;">{{ row.get('Agt. No.', '') }}</td>
+            <td class="text-right" style="width: 10%;">{{ row.get('Total Qty', '') }}</td>
+            <td class="text-right" style="width: 10%;">{{ row.get('Since last Qty', '') }}</td>
+            <td class="text-left spec-wrap" style="width: 28%;">{{ row.get('Item of work', '') }}</td>
+            <td class="text-right" style="width: 10%;">{{ row.get('Rate', '') }}</td>
+            <td class="text-center" style="width: 6%;">{{ row.get('Unit', '') }}</td>
+            <td class="text-right" style="width: 11%;">{{ row.get('Total Amount', '') }}</td>
+            <td class="text-right" style="width: 11%;">{{ row.get('Since last Amount', '') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

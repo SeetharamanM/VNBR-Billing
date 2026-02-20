@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 1cm; }
+        body { font-family: Arial, sans-serif; font-size: 10pt; margin: 0; padding: 0; }
+        .header { text-align: center; color: #1f4788; font-size: 18pt; font-weight: bold; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; table-layout: fixed; }
+        .spec-row { background-color: #4472C4; color: white; font-weight: bold; }
+        .spec-row td { padding: 8px; border: 1px solid #333; }
+        .spec-wrap { word-wrap: break-word; white-space: normal; overflow-wrap: break-word; }
+        .col-header { background-color: #D9E1F2; font-weight: bold; }
+        .col-header td { padding: 6px; border: 1px solid #333; }
+        .item-row td { padding: 6px; border: 1px solid #333; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .total-row { background-color: #D9E1F2; font-weight: bold; }
+        .total-row td { padding: 8px; border: 1px solid #333; }
+        .title-block td { padding: 6px; border: 1px solid #333; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">Bill of Quantities</div>
+
+    <!-- Title block: Bill No. and project name -->
+    <table>
+        <tr class="title-block">
+            <td colspan="7" style="text-align: center;">Bill No. {{ bill_no }}</td>
+        </tr>
+        <tr class="title-block">
+            <td colspan="7" style="text-align: center;">Construction of Vaigai River North Bank Road Km 0/0 - 8/0 from Kamarajar Bridge to Varanasi Kanniyakumari Road (NH 44) Near Samayanallur</td>
+        </tr>
+    </table>
+
+    <!-- Column headers - once at top -->
+    <table>
+        <tr class="col-header">
+            <td class="text-center" style="width: 6%;">Sl.No</td>
+            <td class="text-center" style="width: 8%;">ID</td>
+            <td class="text-right" style="width: 10%;">Qty</td>
+            <td class="text-left" style="width: 38%;">Item of work</td>
+            <td class="text-right" style="width: 12%;">Rate</td>
+            <td class="text-center" style="width: 8%;">Unit</td>
+            <td class="text-right" style="width: 12%;">Amount</td>
+        </tr>
+    </table>
+
+    {% set ns = namespace(sl_no=1) %}
+
+    {% for int_id, items in groups %}
+        <!-- Specification row - Sl.No only here, ID=integer part, Item of work=Specification from Specification sheet, wrap text -->
+        <table>
+            <tr class="spec-row">
+                <td class="text-center" style="width: 6%;">{{ ns.sl_no }}</td>
+                <td class="text-center" style="width: 8%;">{{ int_id }}</td>
+                <td class="text-right" style="width: 10%;"></td>
+                <td class="text-left spec-wrap" style="width: 38%;">{{ items[0].get('Specification', '') if items else '' }}</td>
+                <td class="text-right" style="width: 12%;"></td>
+                <td class="text-center" style="width: 8%;"></td>
+                <td class="text-right" style="width: 12%;"></td>
+            </tr>
+        </table>
+
+        <!-- Subsequent rows: no Sl.No, ID=full ID, Qty, Item of work from Agreement, Rate, Unit, Amount -->
+        <table>
+            {% for item in items %}
+            <tr class="item-row">
+                <td class="text-center" style="width: 6%;"></td>
+                <td class="text-center" style="width: 8%;">{{ item.get('ID', '') }}</td>
+                <td class="text-right" style="width: 10%;">{{ "%.2f"|format(item.get('Quantity', 0)) }}</td>
+                <td class="text-left" style="width: 38%;">{{ item.get('Work Item', '') }}</td>
+                <td class="text-right" style="width: 12%;">{{ "%.2f"|format(item.get('Rate', item.get('Rate Unit', 0))) }}</td>
+                <td class="text-center" style="width: 8%;">{{ item.get('Unit', 'Nos') }}</td>
+                <td class="text-right" style="width: 12%;">{{ "%.2f"|format(item.get('Amount', 0)) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% set ns.sl_no = ns.sl_no + 1 %}
+        <div style="margin-bottom: 10px;"></div>
+    {% endfor %}
+
+    <!-- Total Row -->
+    <table>
+        <tr class="total-row">
+            <td style="width: 6%;"></td>
+            <td style="width: 8%;"></td>
+            <td style="width: 10%;"></td>
+            <td class="text-right" style="width: 38%;">TOTAL</td>
+            <td style="width: 12%;"></td>
+            <td style="width: 8%;"></td>
+            <td class="text-right" style="width: 12%;">{{ "%.2f"|format(total_amount) }}</td>
+        </tr>
+    </table>
+
+    <!-- Summary rows: no merging, same 7 columns -->
+    <table>
+        <tr class="total-row">
+            <td class="text-center" style="width: 6%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 10%;"></td>
+            <td class="text-left" style="width: 38%;">Basic Value of Work done</td>
+            <td class="text-right" style="width: 12%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 12%;">{{ "%.2f"|format(total_amount) }}</td>
+        </tr>
+        <tr class="total-row">
+            <td class="text-center" style="width: 6%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 10%;"></td>
+            <td class="text-left" style="width: 38%;">Add Tender percentage @ {{ tender_pct }}% above ER (2023-2024)</td>
+            <td class="text-right" style="width: 12%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 12%;">{{ "%.2f"|format(tender_amount) }}</td>
+        </tr>
+        <tr class="total-row">
+            <td class="text-center" style="width: 6%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 10%;"></td>
+            <td class="text-left" style="width: 38%;">Total Value of Workdone</td>
+            <td class="text-right" style="width: 12%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 12%;">{{ "%.2f"|format(total_value) }}</td>
+        </tr>
+        <tr class="total-row">
+            <td class="text-center" style="width: 6%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 10%;"></td>
+            <td class="text-left" style="width: 38%;">GST @ {{ gst_pct }}%</td>
+            <td class="text-right" style="width: 12%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 12%;">{{ "%.2f"|format(gst_amount) }}</td>
+        </tr>
+        <tr class="total-row">
+            <td class="text-center" style="width: 6%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 10%;"></td>
+            <td class="text-left" style="width: 38%;">Total Value of Workdone with GST</td>
+            <td class="text-right" style="width: 12%;"></td>
+            <td class="text-center" style="width: 8%;"></td>
+            <td class="text-right" style="width: 12%;">{{ "%.2f"|format(total_with_gst) }}</td>
+        </tr>
+    </table>
+</body>
+</html>
