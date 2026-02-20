@@ -45,7 +45,7 @@ python bill_preparation.py BOQ.xlsx -o output_bill.xlsx
 python bill_preparation.py BOQ.xlsx --bills-sheet Bills --spec-sheet Specification --agreement-sheet Agreement
 ```
 
-Streamlit app: `streamlit run app.py`
+Streamlit (local): `streamlit run streamlit_app.py` (home + **Main Bill** and **V2 Bill** in sidebar), or `streamlit run app.py` / `streamlit run app_bill_v2.py` for a single flow.
 
 ---
 
@@ -65,10 +65,28 @@ Select a single **Bill No** from the Bills sheet. Output is grouped by integer I
 ### Usage (V2)
 
 ```bash
+streamlit run streamlit_app.py   # then open "V2 Bill" in the sidebar
+# or
 streamlit run app_bill_v2.py
 ```
 
 Upload the Excel file, choose sheet names (Bills, Specification, Agreement), select the Bill No to prepare, then click **Prepare Bill (V2)**. Download PDF or Excel from the buttons.
+
+---
+
+## Deploy to Streamlit Community Cloud
+
+1. **Push the app to GitHub** (e.g. to `SeetharamanM/VNBR-Billing`).
+
+2. **Deploy on Streamlit Community Cloud:**
+   - Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+   - Click **New app**.
+   - **Repository**: `SeetharamanM/VNBR-Billing` (or your fork).
+   - **Branch**: `main`.
+   - **Main file path**: `streamlit_app.py`.
+   - Click **Deploy**.
+
+3. The app will build from `requirements.txt` and run. Use the sidebar to open **Main Bill** or **V2 Bill**. No secrets or env vars are required for basic use.
 
 ---
 
