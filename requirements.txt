@@ -1,5 +1,5 @@
+# All packages below are used (Excel, DataFrames, Streamlit UI, PDF via reportlab; no xhtml2pdf to avoid pycairo on Streamlit Cloud).
 pandas>=2.0.0
 openpyxl>=3.1.0
 streamlit>=1.28.0
-jinja2>=3.1.0
-xhtml2pdf>=0.2.11
+reportlab>=4.0.0
