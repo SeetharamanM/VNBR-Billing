@@ -1,9 +1,12 @@
 """Main Bill – Prepare all bills (Sl.No, Agt. No, Quantity, Specification, Rate Unit, Amount)."""
 import io
+from pathlib import Path
 import streamlit as st
 import pandas as pd
 from bill_preparation import prepare_bills, write_bill_excel
 from pdf_generator import generate_pdf_bill
+
+DEFAULT_DATA_FILE = "BOQ.xlsx"
 
 st.set_page_config(page_title="Main Bill | VNBR", page_icon="📄", layout="centered")
 
@@ -13,12 +16,22 @@ st.caption("Prepare bills from Bills, Specification, and Agreement sheets using 
 uploaded = st.file_uploader(
     "Upload Excel file (Bills, Specification, Agreement)",
     type=["xlsx", "xls"],
-    help="Workbook must contain Bills (Bill No, Qty, ID), Specification (Specification, ID), Agreement (Rate, ID)",
+    help="Workbook must contain Bills (Bill No, Qty, ID), Specification (Specification, ID), Agreement (Rate, ID). Default: BOQ.xlsx if present.",
 )
+if uploaded is not None:
+    file_bytes = uploaded.read()
+    using_default = False
+elif Path(DEFAULT_DATA_FILE).exists():
+    file_bytes = Path(DEFAULT_DATA_FILE).read_bytes()
+    using_default = True
+else:
+    file_bytes = None
+    using_default = False
 
-if uploaded:
+if file_bytes is not None:
+    if using_default:
+        st.info(f"Using default data file: **{DEFAULT_DATA_FILE}**")
     try:
-        file_bytes = uploaded.read()
         xl = pd.ExcelFile(io.BytesIO(file_bytes), engine="openpyxl")
         sheet_names = xl.sheet_names
     except Exception as e:
@@ -82,4 +95,4 @@ if uploaded:
                 st.error(str(e))
 
 else:
-    st.info("👆 Upload an Excel file to begin.")
+    st.info("👆 Upload an Excel file, or place **BOQ.xlsx** in the app directory to use it as default.")

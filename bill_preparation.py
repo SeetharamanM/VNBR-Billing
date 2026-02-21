@@ -65,9 +65,13 @@ def prepare_bills(
     bills_sheet: str = "Bills",
     spec_sheet: str = "Specification",
     agreement_sheet: str = "Agreement",
+    use_withheld_qty: bool = False,
 ) -> pd.DataFrame:
     """
     Prepare bill from Excel workbook.
+
+    If use_withheld_qty is True, Bills sheet must have Total Qty and Agt Qty (or Agt. Qty);
+    Quantity in output = Total Qty - Agt Qty per row. Otherwise uses Bill Qty (or Qty/Quantity).
 
     Returns DataFrame with columns: Sl.No, Agt. No, Quantity, Specification, Rate Unit, Amount
     """
@@ -88,12 +92,19 @@ def prepare_bills(
     df_agmt = pd.read_excel(excel_source, sheet_name=agreement_sheet, engine="openpyxl") if agreement_sheet in sheet_names else None
 
     col_bill_no = find_col(df_bills, ["Bill No", "BillNo", "Bill_No"])
-    col_qty = find_col(df_bills, ["Bill Qty", "Qty", "Quantity"])
+    col_qty = None if use_withheld_qty else find_col(df_bills, ["Bill Qty", "Qty", "Quantity"])
+    col_total_qty = find_col(df_bills, ["Total Qty", "Total Qty"])
+    col_agt_qty = find_col(df_bills, ["Agt Qty", "Agt. Qty", "Agt Qty"])
     col_id_bills = find_col(df_bills, ["ID"])
 
     if not col_bill_no:
         raise ValueError(f'Column "Bill No" not found in {bills_sheet}. Columns: {list(df_bills.columns)}')
-    if not col_qty:
+    if use_withheld_qty:
+        if not col_total_qty:
+            raise ValueError(f'Column "Total Qty" not found in {bills_sheet}. Columns: {list(df_bills.columns)}')
+        if not col_agt_qty:
+            raise ValueError(f'Column "Agt Qty" (or "Agt. Qty") not found in {bills_sheet}. Columns: {list(df_bills.columns)}')
+    elif not col_qty:
         raise ValueError(f'Column "Bill Qty" or "Qty" not found in {bills_sheet}. Columns: {list(df_bills.columns)}')
     if not col_id_bills:
         raise ValueError(f'Column "ID" not found in {bills_sheet}. Columns: {list(df_bills.columns)}')
@@ -172,7 +183,19 @@ def prepare_bills(
     
     for idx, row in df_bills.iterrows():
         bill_no = row[col_bill_no]
-        qty = row[col_qty]
+        if use_withheld_qty:
+            try:
+                total_q = float(row[col_total_qty]) if pd.notna(row[col_total_qty]) else 0
+            except (ValueError, TypeError):
+                total_q = 0
+            try:
+                agt_q = float(row[col_agt_qty]) if pd.notna(row[col_agt_qty]) else 0
+            except (ValueError, TypeError):
+                agt_q = 0
+            withheld = total_q - agt_q
+            qty = withheld if withheld > 0 else 0  # only positive; neglect 0 and negative
+        else:
+            qty = row[col_qty]
         id_val = row[col_id_bills]
         idi = get_id_int(id_val)
         if idi is None:
@@ -198,6 +221,8 @@ def prepare_bills(
             qty_val = float(qty) if pd.notna(qty) else 0
         except (ValueError, TypeError):
             qty_val = 0
+        if use_withheld_qty and qty_val <= 0:
+            continue  # don't show lines with 0 or negative withheld qty
         try:
             rate_val = float(rate) if pd.notna(rate) else 0
         except (ValueError, TypeError):

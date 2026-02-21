@@ -21,6 +21,7 @@ st.subheader("Choose a mode")
 st.markdown("""
 - **Main Bill** – Prepare all bills in one go. Output: Sl.No, Agt. No, Quantity, Specification, Rate Unit, Amount.
 - **V2 Bill** – Select one Bill No. Output: specification rows (Sl.No + Agt. No. + spec) and item rows (Agt. No., Total Qty, Since last Qty, Item of work from Agreement Estimate, Rate, Unit, Total Amount, Since last Amount).
+- **Withheld Qty Bill** – Same layout as Main Bill; **Qty** = Total Qty − Agt Qty from the Bills sheet.
 """)
 
-st.info("👈 Use the **sidebar** to open **Main Bill** or **V2 Bill**.")
+st.info("👈 Use the **sidebar** to open **Main Bill**, **V2 Bill**, or **Withheld Qty Bill**.")
